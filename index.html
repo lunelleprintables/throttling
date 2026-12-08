@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Линель // Режим «Троттлинг» — Системный планер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 12mm; }
+    :root {
+      --bg: #080c12;
+      --panel: #0d131c;
+      --panel-inner: #090e15;
+      --border: #1e293b;
+      --border-glow: rgba(56, 189, 248, 0.35);
+      --text: #e2e8f0;
+      --muted: #8b9bb4;
+      --green: #34d399;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --cyan: #38bdf8;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Inter", ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 90%, rgba(52, 211, 153, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      padding: 24px 16px 40px;
+      line-height: 1.45;
+    }
+
+    .sheet {
+      max-width: 840px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    }
+
+    /* IDE Window Bar */
+    .ide-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: #070b10;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ide-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ide-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .dot-r { background: #ff5f56; }
+    .dot-y { background: #ffbd2e; }
+    .dot-g { background: #27c93f; }
+
+    .ide-tab {
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-bottom-color: var(--panel);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+
+    .ide-meta {
+      font-size: 11px;
+      color: var(--cyan);
+      opacity: 0.85;
+    }
+
+    /* Hero Header Image */
+    .hero-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 360px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      background: #05080d;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(13, 19, 28, 0.05) 45%,
+        rgba(13, 19, 28, 0.85) 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      position: absolute;
+      bottom: 12px;
+      left: 18px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      background: rgba(8, 12, 18, 0.78);
+      border: 1px solid var(--border-glow);
+      backdrop-filter: blur(6px);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .content {
+      padding: 22px 24px 24px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--cyan);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+
+    .sub {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      background: #131c28;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .topbar { flex-direction: column; }
+      .ide-meta { display: none; }
+      .content { padding: 18px 16px 20px; }
+    }
+
+    .box {
+      background: var(--panel-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .box:hover {
+      border-color: #2c3b52;
+    }
+
+    .box-title {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin: 0 0 11px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #f1f5f9;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .b-green { background: rgba(52,211,153,0.12); color: var(--green); border: 1px solid rgba(52,211,153,0.35); }
+    .b-yellow { background: rgba(251,191,36,0.12); color: var(--yellow); border: 1px solid rgba(251,191,36,0.35); }
+    .b-red { background: rgba(248,113,113,0.12); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .task-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-row input[type="text"] {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed #263244;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.8px;
+      padding: 4px 2px;
+      outline: none;
+    }
+
+    .task-row input[type="text"]::placeholder {
+      color: #52627a;
+    }
+
+    .task-row input[type="text"]:focus { border-bottom-color: var(--cyan); }
+    .task-row input[type="checkbox"]:checked + input[type="text"] {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 114px;
+      background: #06090e;
+      border: 1px dashed #263244;
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      padding: 10px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea::placeholder { color: #52627a; }
+    textarea:focus { border-color: var(--cyan); }
+
+    .proto-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .proto-list li { margin-bottom: 6px; }
+    .proto-list strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .footer-status {
+      color: var(--green);
+    }
+
+    @media print {
+      body { background: #fff; color: #111; padding: 0; }
+      .sheet { border: none; background: #fff; padding: 0; max-width: 100%; box-shadow: none; border-radius: 0; }
+      .ide-bar, .toolbar, .hero-overlay { display: none; }
+      .hero-wrap { max-height: 220px; border-bottom: 1px solid #cbd5e1; }
+      .hero-tag { background: rgba(255,255,255,0.9); color: #0f172a; border-color: #94a3b8; }
+      .content { padding: 14px 0 0; }
+      .box { background: #fff; border-color: #cbd5e1; }
+      h1 { color: #0f172a; }
+      .box-title { color: #0f172a; }
+      .sub, .proto-list, .footer-note { color: #475569; }
+      .proto-list strong, .task-row input[type="text"], textarea { color: #111; background: #fff; }
+      .task-row input[type="text"] { border-bottom-color: #94a3b8; }
+      textarea { border-color: #94a3b8; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="ide-bar">
+      <div class="ide-dots">
+        <span class="ide-dot dot-r"></span>
+        <span class="ide-dot dot-y"></span>
+        <span class="ide-dot dot-g"></span>
+      </div>
+      <div class="ide-tab">lunelle_throttle.py — ~/planner</div>
+      <div class="ide-meta">Python 3.12 • UTF-8 • ZERO_SHAME</div>
+    </div>
+
+    <div class="hero-wrap">
+      <img class="hero-img" src="../throttling_planner_header.jpg" alt="Лунель за компьютером ночью с кодом Python и новогодней ёлкой" />
+      <div class="hero-overlay"></div>
+      <div class="hero-tag">$ python draw_tree.py --mode=cozy --throttle=safe</div>
+    </div>
+
+    <div class="content">
+      <div class="topbar">
+        <div>
+          <div class="brand">LUNELLE // SYSTEM_STATUS_LOG • НЕДАТИРОВАННЫЙ</div>
+          <h1>&gt;_ Режим «Троттлинг»: планирование без перегрева</h1>
+          <p class="sub">Не армейский тайм-менеджмент, а бережное управление оперативной памятью и ресурсом CPU.</p>
+        </div>
+        <div class="toolbar">
+          <button class="btn" onclick="window.print()">🖨️ PDF</button>
+          <button class="btn" onclick="clearAll()">🧹 reset()</button>
+        </div>
+      </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="box-title"><span class="badge b-green">CPU 75–100%</span> ОДНА главная задача (Deep Work)</div>
+        <div class="task-row"><input type="checkbox" data-key="g1"><input type="text" data-key="gt1" placeholder="Единственный приоритет на сегодня..."></div>
+        <div class="task-row"><input type="checkbox" data-key="g2"><input type="text" data-key="gt2" placeholder="Микро-шаг старта (ровно на 5 минут)..."></div>
+      </div>
+
+      <div class="box">
+        <div class="box-title"><span class="badge b-yellow">CPU 30–60%</span> Фоновые процессы (Рутина)</div>
+        <div class="task-row"><input type="checkbox" data-key="y1"><input type="text" data-key="yt1" placeholder="Ответить на 2 простых сообщения..."></div>
+        <div class="task-row"><input type="checkbox" data-key="y2"><input type="text" data-key="yt2" placeholder="Бытовая мелочь / оплата счета..."></div>
+        <div class="task-row"><input type="checkbox" data-key="y3"><input type="text" data-key="yt3" placeholder="Если останутся силы..."></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <div class="box-title"><span class="badge b-red">ТРОТТЛИНГ &lt;15%</span> Протокол аварийного выживания</div>
+        <ul class="proto-list">
+          <li><strong>Еда без готовки:</strong> бутерброд, банан, протеиновый батончик, доставка. Калории &gt; идеализм.</li>
+          <li><strong>Гидратация:</strong> поставить бутылку воды в зоне видимости руки.</li>
+          <li><strong>Анти-стыд:</strong> если система в троттлинге — требовать от неё рекордов бессмысленно. Закрой лишние вкладки.</li>
+          <li><strong>Сенсорный сброс:</strong> умыться ледяной водой или надеть наушники с шумоподавлением на 10 мин.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <div class="box-title">🧠 RAM Dump (Очистка оперативной памяти)</div>
+        <textarea data-key="ram" placeholder="Выгрузи сюда всё, что крутится в фоне и жрет ресурс: незакрытые задачи, тревоги, идеи, покупки..."></textarea>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-title">🛡️ Задержка импульса (Очередь на 72 часа: маркетплейсы / спонтанные траты)</div>
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="task-row"><input type="checkbox" data-key="w1"><input type="text" data-key="wt1" placeholder="Товар / подписка + цена ₽ (отложить на 3 дня)"></div>
+        <div class="task-row"><input type="checkbox" data-key="w2"><input type="text" data-key="wt2" placeholder="Товар / подписка + цена ₽ (отложить на 3 дня)"></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <span class="footer-status">● STATUS: ZERO_SHAME_MODE</span>
+      <span>Пропущенные дни не считаются багом. Переверни лист и начни заново.</span>
+    </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_PREFIX = "lunelle_throttle_";
+    document.querySelectorAll("[data-key]").forEach((el) => {
+      const key = STORAGE_PREFIX + el.dataset.key;
+      const saved = localStorage.getItem(key);
+      if (saved !== null) {
+        if (el.type === "checkbox") el.checked = saved === "true";
+        else el.value = saved;
+      }
+      el.addEventListener("input", () => {
+        localStorage.setItem(key, el.type === "checkbox" ? el.checked : el.value);
+      });
+    });
+
+    function clearAll() {
+      document.querySelectorAll("[data-key]").forEach((el) => {
+        localStorage.removeItem(STORAGE_PREFIX + el.dataset.key);
+        if (el.type === "checkbox") el.checked = false;
+        else el.value = "";
+      });
+    }
+  </script>
+</body>
+</html>
